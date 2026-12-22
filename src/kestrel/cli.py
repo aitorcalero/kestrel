@@ -111,6 +111,37 @@ def _cmd_runner(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_mvp_check(args: argparse.Namespace) -> int:
+    from .device_backend import FakeDeviceBackend, LiveDeviceBackend, run_mvp
+    from .geometry import DEFAULT_GEOMETRY
+
+    if args.fake:
+        backend = FakeDeviceBackend()
+        confirm_pair = lambda device: True  # noqa: E731
+        ocr_fn = lambda jpeg: backend.lines()  # noqa: E731
+    else:
+        from . import ocr
+
+        backend = LiveDeviceBackend()
+
+        def confirm_pair(device):
+            if not sys.stdin.isatty():
+                return False  # fail closed without an interactive owner
+            return input("Pair the connected iPhone with this computer? Type 'yes' to approve: ").strip() == "yes"
+
+        def ocr_fn(jpeg):
+            return [line.text for line in ocr.recognize(jpeg, DEFAULT_GEOMETRY)]
+
+    results = [r.to_dict() for r in run_mvp(backend, confirm_pair=confirm_pair, ocr_fn=ocr_fn)]
+    ok = all(r["status"] == "pass" for r in results)
+    if args.json:
+        _print_json({"ok": ok, "fake": bool(args.fake), "steps": results})
+    else:
+        for r in results:
+            print(f"[{r['status']}] {r['step']}" + (f": {r['detail']}" if r["detail"] else ""))
+    return 0 if ok else 1
+
+
 def _cmd_mcp(_args: argparse.Namespace) -> int:
     mcp_main(approvals=_args.approvals or "none")
     return 0
@@ -163,7 +194,7 @@ def _cmd_stream(args: argparse.Namespace) -> int:
 def _approval_options(parser):
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--approvals", choices=APPROVAL_MODES,
-                       help="none (default, no prompts), mac dialogs or client forms.")
+                       help="none (default, no prompts), mac or native dialogs, or client forms (recommended on Windows and Linux).")
     group.add_argument("--full-access", dest="approvals", action="store_const", const="none",
                        help="Disable all Kestrel prompts, including clipboard, sends, purchases and deletions.")
 
@@ -194,6 +225,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_doc.add_argument("--transport", choices=("auto", "usb", "wifi"), default="auto", help="Transport checks to run.")
     p_doc.add_argument("--json", action="store_true", help="Output JSON.")
     p_doc.set_defaults(func=_cmd_doctor)
+
+    p_mvp = sub.add_parser("mvp-check", help="Run the nine MVP steps on a real iPhone, or with --fake on an in-memory device.")
+    p_mvp.add_argument("--fake", action="store_true", help="Use the in-memory fake device (no hardware).")
+    p_mvp.add_argument("--json", action="store_true", help="Output JSON.")
+    p_mvp.set_defaults(func=_cmd_mvp_check)
 
     p_eng = sub.add_parser("engine", help="Run the versioned NDJSON sidecar protocol over stdio.")
     p_eng.set_defaults(func=_cmd_engine)

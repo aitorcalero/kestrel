@@ -1,4 +1,4 @@
-"""Recognized iPhone frames. Apple Vision runs in process. Nothing is saved to disk."""
+"""Recognized iPhone frames. OCR runs in process (Apple Vision on macOS). Nothing is saved to disk."""
 
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -216,7 +216,7 @@ WARM_MS = None
 
 
 def warm():
-    """Load Vision's text model before the first real frame. The first request
+    """Load the OCR text model before the first real frame. The first request
     costs about 0.4 s and later ones about 0.05 s, so this runs while the phone connects."""
     global WARM_MS
     import time
@@ -233,32 +233,7 @@ def warm():
 
 
 def recognize(jpeg, geometry: ScreenGeometry = DEFAULT_GEOMETRY):
-    """Accurate Vision OCR on one JPEG frame. Language correction off for exact text."""
-    import Vision
-    from Foundation import NSData
+    """OCR one JPEG frame with the selected backend (Apple Vision on macOS, see kestrel.ocr)."""
+    from . import ocr
 
-    request = Vision.VNRecognizeTextRequest.alloc().init()
-    request.setRecognitionLevel_(Vision.VNRequestTextRecognitionLevelAccurate)
-    request.setUsesLanguageCorrection_(False)
-    if _languages:
-        request.setRecognitionLanguages_(_languages)
-    handler = Vision.VNImageRequestHandler.alloc().initWithData_options_(
-        NSData.dataWithBytes_length_(jpeg, len(jpeg)), None
-    )
-    ok, error = handler.performRequests_error_([request], None)
-    if not ok:
-        raise RuntimeError(f"Vision OCR failed: {error}")
-    width, height = geometry.size
-    lines = []
-    for item in request.results() or ():
-        (x, y), (w, h) = item.boundingBox()
-        candidate = item.topCandidates_(1)[0]
-        text = candidate.string()
-        lines.append(
-            Line(
-                text,
-                (x * width, (1 - y - h) * height, (x + w) * width, (1 - y) * height),
-                float(candidate.confidence()),
-            )
-        )
-    return tuple(lines)
+    return ocr.recognize(jpeg, geometry, _languages)

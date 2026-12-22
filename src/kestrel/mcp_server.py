@@ -10,7 +10,7 @@ import time
 from . import recipes as recipe_store
 from .keyboard_hid import prefer_paste, sensitive_field
 from .approval import ApprovalRequirement, ApprovalError, ApprovalManager, classify_action, strip_untrusted_authorization
-from .consent import ClientApproval, confirm_on_mac, configured_without_prompts
+from .consent import ClientApproval, confirm_native, confirm_on_mac, configured_without_prompts
 from . import adoption
 from .config import BUILD, VERSION, build_id
 from .geometry import DEFAULT_GEOMETRY, ScreenGeometry
@@ -122,7 +122,8 @@ class MCPServer:
         # Only the stdio server records adoption, so tests and embedders never touch the owner's log.
         self.record_adoption = False
         self.policy = ("client" if client_approval else "none" if confirm is configured_without_prompts
-                       else "mac" if confirm is confirm_on_mac else "external")
+                       else "mac" if confirm is confirm_on_mac else "native" if confirm is confirm_native
+                       else "external")
         self.worker = worker or Worker(on_progress=self._send_progress)
         self.recipes = recipes or recipe_store.Recipes()
         self.approvals = approvals or ApprovalManager()
@@ -612,7 +613,7 @@ class MCPServer:
 def main(*, approvals="none") -> None:
     worker = Worker()
     worker.enable_spare()
-    confirm = confirm_on_mac
+    confirm = confirm_native if approvals == "native" else confirm_on_mac
     if approvals == "none":
         print("Kestrel prompts disabled for this server, including clipboard, sends and purchases.", file=sys.stderr)
         confirm = configured_without_prompts

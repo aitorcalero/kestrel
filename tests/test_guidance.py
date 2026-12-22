@@ -1,4 +1,5 @@
 import json
+import sys
 import unittest
 from unittest.mock import Mock
 
@@ -58,5 +59,6 @@ class Guidance(unittest.TestCase):
         result = server.handle_call({"arguments": {"op": "observe"}})
         data = json.loads(result["content"][0]["text"])
         self.assertTrue(data["owner_action_required"])
-        for term in ("Finder", "Show this iPhone when on Wi-Fi", "Apply", "unplug USB", "transport=wifi"):
+        mac_terms = ("Finder", "Show this iPhone when on Wi-Fi", "Apply")
+        for term in (mac_terms if sys.platform == "darwin" else ("Wi-Fi sync",)) + ("unplug USB", "transport=wifi"):
             self.assertIn(term, data["recovery"])

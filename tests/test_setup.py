@@ -65,7 +65,7 @@ class Setup(unittest.TestCase):
             setup_wifi()
             doctor.assert_awaited_with(transport="wifi")
             capture.assert_called_once_with("wifi")
-            self.assertIn("Show this iPhone when on Wi-Fi", sys.stdout.getvalue())
+            self.assertIn("Show this iPhone when on Wi-Fi" if sys.platform == "darwin" else "Wi-Fi sync", sys.stdout.getvalue())
 
     def test_wifi_can_be_skipped(self):
         with patch("builtins.input", return_value=""), patch("kestrel.setup.run_doctor") as doctor:

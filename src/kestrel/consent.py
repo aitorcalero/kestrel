@@ -5,10 +5,11 @@ import secrets
 import subprocess
 import threading
 import time
+import sys
 import unicodedata
 
 TIMEOUT = 45
-APPROVAL_MODES = ("mac", "client", "none")
+APPROVAL_MODES = ("mac", "native", "client", "none")
 
 
 def configured_without_prompts(record):
@@ -20,6 +21,12 @@ def quoted(value):
     # Keep untrusted labels and drafts from inserting fake rows or reversing text.
     text = json.dumps(str(value), ensure_ascii=False)
     return "".join(ascii(c)[1:-1] if unicodedata.category(c) in {"Cf", "Zl", "Zp"} else c for c in text)
+
+
+def _wifi_off_hint():
+    if sys.platform == "darwin":
+        return "You can turn this off in Finder."
+    return "You can turn this off by unpairing the device in your pairing tool."
 
 
 def card(record):
@@ -45,7 +52,7 @@ def card(record):
     if record.content is not None:
         rows.append("Content: " + quoted(record.content))
     if record.reason == "enable_wifi":
-        rows.append("Keep USB connected while the setting is checked. You can turn this off in Finder.")
+        rows.append("Keep USB connected while the setting is checked. " + _wifi_off_hint())
     elif record.reason == "pair_device":
         rows.append("Only approve if the phone connected by USB is yours. No screen image is taken during pairing.")
     else:
@@ -53,7 +60,7 @@ def card(record):
     return "\n\n".join(rows)
 
 
-def confirm_on_mac(record):
+def _osascript_dialog(record):
     script = """
     ObjC.import('Foundation')
     const app = Application.currentApplication()
@@ -71,6 +78,32 @@ def confirm_on_mac(record):
         )
         return result.returncode == 0 and result.stdout.strip() == "Approve once"
     except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def _desktop_dialog(record):
+    from .platform import approvals
+
+    return approvals.confirm(card(record))
+
+
+def confirm_on_mac(record):
+    """macOS osascript dialog. On Windows and Linux the same mode uses the native adapter."""
+    if sys.platform == "darwin":
+        return _osascript_dialog(record)
+    try:
+        return _desktop_dialog(record)
+    except Exception:
+        return False
+
+
+def confirm_native(record):
+    """OS-native approval dialog (alias mode 'native'). Anything unexpected denies."""
+    try:
+        if sys.platform == "darwin":
+            return _osascript_dialog(record)
+        return _desktop_dialog(record)
+    except Exception:
         return False
 
 

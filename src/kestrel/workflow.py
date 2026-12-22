@@ -208,9 +208,6 @@ def switches(s):
 
 
 def inspect_frame(s, a, previous, original=None):
-    import Vision
-    from Foundation import NSData
-
     geom = _geom(s)
     result = {"rows": read_rows(s, a)[:100]}
     if previous:
@@ -233,15 +230,9 @@ def inspect_frame(s, a, previous, original=None):
     if a.get("switches"):
         result["switches"] = switches(s)
     if a.get("codes"):
-        request = Vision.VNDetectBarcodesRequest.alloc().init()
-        raw = original or s.frame.jpeg
-        handler = Vision.VNImageRequestHandler.alloc().initWithData_options_(
-            NSData.dataWithBytes_length_(raw, len(raw)), None
-        )
-        ok, _err = handler.performRequests_error_([request], None)
-        if not ok:
-            raise RuntimeError("Barcode detection failed")
-        result["codes"] = [r.payloadStringValue() for r in request.results() or ()][:12]
+        from . import ocr
+
+        result["codes"] = ocr.detect_codes(original or s.frame.jpeg)[:12]
     return result
 
 

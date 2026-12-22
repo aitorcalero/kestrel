@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import platform
 import shutil
+import subprocess
 import sys
 import time
 from typing import Callable, Literal
@@ -41,17 +42,17 @@ def check_runtime() -> CheckResult:
     system = platform.system()
     machine = platform.machine()
     missing = []
-    for mod in ("pymobiledevice3", "PIL", "numpy", "Vision"):
+    for mod in ("pymobiledevice3", "PIL", "numpy") + (("Vision",) if system == "Darwin" else ()):
         try:
             __import__(mod)
         except Exception:
             missing.append(mod)
-    if system != "Darwin":
+    if system not in ("Darwin", "Linux", "Windows"):
         return CheckResult(
             "runtime",
             "fail",
-            f"Unsupported OS {system} ({machine}); macOS is required.",
-            remediation="Run Kestrel on macOS (Apple Silicon recommended).",
+            f"Unsupported OS {system} ({machine}); macOS, Linux or Windows is required.",
+            remediation="Run Kestrel on macOS, Linux or Windows 11.",
         )
     if sys.version_info < (3, 12):
         return CheckResult(
@@ -68,6 +69,14 @@ def check_runtime() -> CheckResult:
             remediation="Install pinned Kestrel runtime dependencies.",
             details={"missing": missing},
         )
+    if system != "Darwin":
+        return CheckResult(
+            "runtime",
+            "pass",
+            f"{system} ({machine}), Python {py}, all core packages importable. "
+            "Linux and Windows support is experimental and not validated on hardware.",
+            details={"python": py, "os": system, "arch": machine},
+        )
     status: Status = "pass" if machine == "arm64" else "warn"
     rem = None if machine == "arm64" else "Apple Silicon (arm64) is the primary supported architecture."
     return CheckResult(
@@ -80,6 +89,15 @@ def check_runtime() -> CheckResult:
 
 
 def check_native_capture() -> CheckResult:
+    if sys.platform != "darwin":
+        return CheckResult(
+            "native_capture",
+            "warn",
+            "Continuous video capture is unavailable on this OS (it needs the macOS Swift helper). "
+            "Kestrel uses still screenshots over the DVT service instead.",
+            remediation="No action needed. Use capture=still. Frames arrive per request, not as a live stream.",
+            details={"live_video": False, "still_capture": True},
+        )
     precompiled = phone_stream_binary()
     swift_src = Path(__file__).resolve().parent / "native" / "PhoneStream.swift"
     swiftc = shutil.which("swiftc")
@@ -106,6 +124,8 @@ def check_native_capture() -> CheckResult:
 
 
 def check_vision_ocr() -> CheckResult:
+    if sys.platform != "darwin":
+        return CheckResult("vision_ocr", "skip", "Apple Vision is macOS-only. See the ocr_backend check.")
     try:
         from PIL import Image
         from .screen import recognize
@@ -128,6 +148,108 @@ def check_vision_ocr() -> CheckResult:
             f"Apple Vision OCR failed: {type(exc).__name__}",
             remediation="Verify macOS Vision framework and pyobjc-framework-Vision installation.",
         )
+
+
+def check_ocr_backend() -> CheckResult:
+    from . import ocr
+
+    info = ocr.describe()
+    if info["selected"] is None:
+        return CheckResult(
+            "ocr_backend",
+            "fail",
+            "No OCR backend available.",
+            remediation="Install Tesseract (and the chi_sim/chi_tra data if needed) or `pip install kestrel[ocr-paddle]`. "
+            "Set KESTREL_OCR=tesseract or paddle to force one.",
+            details=info,
+        )
+    return CheckResult(
+        "ocr_backend",
+        "pass",
+        f"OCR backend {info['selected']} selected (available: {', '.join(info['available']) or 'none'}). "
+        "Accuracy on real iPhone frames is not validated.",
+        details=info,
+    )
+
+
+def check_usbmux_service() -> CheckResult:
+    if sys.platform == "win32":
+        sc = shutil.which("sc")
+        if sc:
+            try:
+                out = subprocess.run([sc, "query", "Apple Mobile Device Service"], capture_output=True,
+                                     text=True, timeout=10)
+                if out.returncode == 0 and "RUNNING" in out.stdout:
+                    return CheckResult("usbmux_service", "pass", "Apple Mobile Device Service is running.")
+            except (OSError, subprocess.SubprocessError):
+                pass
+        return CheckResult(
+            "usbmux_service", "warn", "Apple Mobile Device Service was not found running.",
+            remediation="Install Apple Devices or iTunes from Microsoft/Apple so the usbmux service exists, then reconnect the iPhone.",
+        )
+    socket_path = Path("/var/run/usbmuxd")
+    if socket_path.exists():
+        return CheckResult("usbmux_service", "pass", f"usbmuxd socket present at {socket_path}.")
+    return CheckResult(
+        "usbmux_service", "warn", "usbmuxd socket not found.",
+        remediation="Install usbmuxd (for example `sudo pacman -S usbmuxd libimobiledevice`), "
+        "start it (`sudo systemctl enable --now usbmuxd`) and check the udev rules.",
+    )
+
+
+def _is_privileged() -> bool:
+    if sys.platform == "win32":
+        try:
+            import ctypes
+
+            return bool(ctypes.windll.shell32.IsUserAnAdmin())
+        except Exception:
+            return False
+    return hasattr(os, "geteuid") and os.geteuid() == 0
+
+
+def check_tunnel_privilege() -> CheckResult:
+    if _is_privileged():
+        return CheckResult("tunnel_privilege", "pass", "Running with administrator/root rights.")
+    return CheckResult(
+        "tunnel_privilege", "warn",
+        "Not running as administrator/root. iOS 17+ tunnels may need it (documented by pymobiledevice3, not validated here).",
+        remediation="If the tunnel check fails, run Kestrel from an elevated terminal or start pymobiledevice3 tunneld as admin/root.",
+    )
+
+
+def check_developer_mode() -> CheckResult:
+    return CheckResult(
+        "developer_mode", "skip",
+        "Developer Mode cannot be read offline. iOS 16+ needs it for developer services (screenshots, input).",
+        remediation="On the iPhone: Settings > Privacy & Security > Developer Mode, turn it on and restart.",
+    )
+
+
+def check_approval_backend() -> CheckResult:
+    from .platform import approvals
+
+    name = approvals.backend_name()
+    if name:
+        return CheckResult(
+            "approval_backend", "pass",
+            f"Native approval dialog backend: {name}. Approvals deny on any error or timeout.",
+            details={"backend": name},
+        )
+    return CheckResult(
+        "approval_backend", "warn",
+        "No native approval dialog backend found. `--approvals native` would deny every request.",
+        remediation="Use `--approvals client` (MCP elicitation, the default choice on Windows and Linux), "
+        "or install zenity or kdialog on Linux.",
+        details={"backend": None},
+    )
+
+
+def other_os_checks() -> list[CheckResult]:
+    if sys.platform == "darwin":
+        return []
+    return [check_ocr_backend(), check_usbmux_service(), check_tunnel_privilege(),
+            check_developer_mode(), check_approval_backend()]
 
 
 def check_state_dir() -> CheckResult:
@@ -279,6 +401,22 @@ FINDER_WIFI = (
     "In General, scroll to Options, enable “Show this iPhone when on Wi-Fi” and click Apply. "
     "Keep both devices on the same Wi-Fi network and your iPhone unlocked."
 )
+OTHER_WIFI = (
+    "With USB connected, enable Wi-Fi sync for the iPhone (iTunes or Apple Devices on Windows, "
+    "`pymobiledevice3 lockdown wifi-connections on` elsewhere; documented, not validated here). "
+    "Keep both devices on the same Wi-Fi network and your iPhone unlocked."
+)
+
+
+def wifi_remediation() -> str:
+    return FINDER_WIFI if sys.platform == "darwin" else OTHER_WIFI
+
+
+def host_noun() -> str:
+    return "Mac" if sys.platform == "darwin" else "computer"
+
+
+WIFI_HINT = wifi_remediation()
 
 
 async def _check_wifi(udid: str | None) -> CheckResult:
@@ -314,7 +452,7 @@ async def _check_wifi(udid: str | None) -> CheckResult:
             "wifi_tunnel",
             "fail",
             "Paired Wi-Fi tunnel unreachable.",
-            remediation=FINDER_WIFI,
+            remediation=WIFI_HINT,
         )
     except Exception as exc:
         return CheckResult("wifi_tunnel", "fail", f"Wi-Fi check failed: {exc}")
@@ -381,6 +519,7 @@ async def run_doctor(
         check_native_capture(),
         check_vision_ocr(),
         check_state_dir(),
+        *other_os_checks(),
     ]
     record = read_device_record()
     udid = record["udid"] if record else None

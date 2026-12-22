@@ -8,10 +8,12 @@ import os
 from pathlib import Path
 import struct
 import subprocess
+import sys
 from threading import Condition, Thread
 import time
 
 from .geometry import DEFAULT_GEOMETRY, ScreenGeometry
+from .state import state_root
 from .screen import Screen, frame_max_diff, half_gray, recognize, thumbnail
 
 _PACKET = struct.Struct(">QQ")
@@ -414,6 +416,15 @@ class Video:
                 self._demand_at = time.monotonic()
 
 
+class CaptureUnavailable(RuntimeError):
+    """Continuous video capture cannot run on this operating system."""
+
+
+def live_capture_supported(platform: str | None = None) -> bool:
+    """Continuous Mirror video needs the macOS Swift helper or VideoToolbox. Elsewhere use still capture."""
+    return (platform or sys.platform) == "darwin"
+
+
 def phone_stream_binary() -> Path | None:
     """Locate a precompiled phone-stream binary (bundled runtime or env override)."""
     env_bin = os.getenv("KESTREL_PHONE_STREAM_BIN")
@@ -432,7 +443,7 @@ def _stream_command(source: Path, geometry: ScreenGeometry = DEFAULT_GEOMETRY) -
     precompiled = phone_stream_binary()
     if precompiled is not None:
         return [str(precompiled), *args]
-    binary = Path(os.getenv("KESTREL_STATE_DIR") or "~/.local/share/kestrel").expanduser() / "bin" / "phone-stream"
+    binary = state_root() / "bin" / "phone-stream"
     try:
         binary.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         if not binary.exists() or source.stat().st_mtime > binary.stat().st_mtime:
@@ -449,6 +460,8 @@ def _stream_command(source: Path, geometry: ScreenGeometry = DEFAULT_GEOMETRY) -
 @contextmanager
 def video_session(geometry: ScreenGeometry = DEFAULT_GEOMETRY, on_frame=None):
     """Start only while holding the shared phone operation lock."""
+    if not live_capture_supported():
+        raise CaptureUnavailable("Continuous video is macOS-only. Use capture=still on this system.")
     source = Path(__file__).resolve().parent / "native" / "PhoneStream.swift"
     lazy = os.getenv("KESTREL_LAZY_OCR", "1") != "0"
     with subprocess.Popen(

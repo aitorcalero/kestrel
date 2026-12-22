@@ -12,8 +12,12 @@ import time
 
 from PIL import Image
 from pymobiledevice3.remote import native_tunnel
-from pymobiledevice3.remote.core_device import vt_jpeg
-from pymobiledevice3.remote.core_device.vnc_server import VncStreamServer, content_size
+try:
+    # VideoToolbox bindings load only on macOS. Other systems use still capture.
+    from pymobiledevice3.remote.core_device import vt_jpeg
+    from pymobiledevice3.remote.core_device.vnc_server import VncStreamServer, content_size
+except (ImportError, OSError, AttributeError):
+    vt_jpeg = VncStreamServer = content_size = None
 from pymobiledevice3.remote.native_tunnel import NativeRemotedTunnel
 from pymobiledevice3.usbmux import list_devices
 

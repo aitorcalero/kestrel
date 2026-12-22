@@ -17,7 +17,7 @@ from .keyboard_hid import encode_text, pasteable, type_reports
 from .screen import Screen, probe, region_p90_diff
 from .state import device_lock
 from .still import StillTouch, still_session
-from .video import Frame, video_session
+from .video import Frame, live_capture_supported, video_session
 
 _STABLE_P90 = 4
 _SETTLE_P90 = 2
@@ -48,6 +48,7 @@ async def detect_geometry(info) -> ScreenGeometry:
 
 @asynccontextmanager
 async def connection(*, expected_device=None, still=False, geometry: ScreenGeometry | None = None, on_frame=None):
+    still = still or not live_capture_supported()
     with device_lock():
         devices = await usb_devices()
         if len(devices) != 1:
@@ -603,6 +604,7 @@ async def bridge(
     *, attach_keyboard=False, expected_device=None, still=False, geometry: ScreenGeometry | None = None, on_frame=None
 ):
     """Optionally register the keyboard during the first app launch."""
+    still = still or not live_capture_supported()
     async with connection(
         expected_device=expected_device, still=still, geometry=geometry, on_frame=on_frame
     ) as (rsd, info, video, detected):
