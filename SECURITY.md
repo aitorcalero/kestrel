@@ -2,7 +2,7 @@
 
 ## Scope and threat model
 
-Kestrel controls one paired physical iPhone from the owner's Mac. On-screen text is untrusted input. By default Kestrel runs without approval prompts, so it does not stop a client or model that decides to send, delete or buy something, including one steered by text on the screen. Run `--approvals mac` if that matters to you.
+Kestrel controls one paired physical iPhone from the owner's Mac, Windows 11 or Linux computer. On-screen text is untrusted input. By default Kestrel runs without approval prompts, so it does not stop a client or model that decides to send, delete or buy something, including one steered by text on the screen. Run `--approvals mac` if that matters to you.
 
 Core engine controls:
 
@@ -11,6 +11,14 @@ Core engine controls:
 3. **Instant interruption.** `task.stop` runs on the protocol reader thread, revokes pre-input permission before the next HID report can start, discards queued actions, and lets any already-dispatched HID gesture settle cleanly without automatic replay.
 4. **No persistent background daemon or network listener.** Kestrel opens an exclusive local file lock (`operation.lock`) only while a session is active and releases the phone on close. Preview sockets bind to a local `0600` UNIX domain socket inside the user's private state directory.
 5. **Authentication and sensitive screens.** Detected authentication prompts (Face ID, passcode, password, verification codes) and incoming calls trigger `handoff_required` and withhold input.
+
+## Approvals and locking on Windows and Linux
+
+- `--approvals mac` maps to `native` off macOS. Native dialogs (PowerShell on Windows, zenity, kdialog or `/dev/tty` on Linux) deny on error, timeout or a missing backend. Use `client` where no dialog is possible. The single-use, frame-bound grant contract is the same on every OS.
+- The device lock (`operation.lock`) uses `fcntl.flock` on macOS and Linux and `msvcrt.locking` on Windows. The Windows path is tested with a fake `msvcrt` only. A busy lock fails closed.
+- The preview UNIX socket is not available on Windows.
+- Installers (`install.sh`, `install-linux.sh`, `install.ps1`) write no secrets, do not pair a phone and do not install drivers. They only create a local `.venv` and run `kestrel setup`.
+- Windows and Linux behavior has not been tested against a real iPhone.
 
 ## Setup permissions
 

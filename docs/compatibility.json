@@ -1,0 +1,1357 @@
+{
+  "assumption": "The request that asked for this matrix was cut off after 'compatibility matrix by version'. This file assumes the dimensions host OS x iOS version. Change them here if that was not the intent.",
+  "statuses": {
+    "verified-in-CI": "A CI job or test runs the capability against real behavior and is cited in evidence. Currently unused: no CI job has a phone.",
+    "mocked-only": "Exercised in CI only against an in-memory fake device or mocked libraries. Says nothing about a real phone or an iOS version.",
+    "unvalidated-hardware": "Implemented or expected to work, never run against a real phone, driver stack or OCR engine.",
+    "unsupported": "Known not to work or not targeted."
+  },
+  "hosts": [
+    {
+      "id": "macos-15",
+      "label": "macOS 15"
+    },
+    {
+      "id": "windows-11",
+      "label": "Windows 11"
+    },
+    {
+      "id": "arch",
+      "label": "Arch Linux"
+    },
+    {
+      "id": "omarchy",
+      "label": "Omarchy"
+    }
+  ],
+  "ios_versions": [
+    "16",
+    "17.x",
+    "18.x",
+    "26"
+  ],
+  "capabilities": [
+    {
+      "id": "discovery",
+      "label": "Device discovery (usbmux)"
+    },
+    {
+      "id": "pairing",
+      "label": "Pairing"
+    },
+    {
+      "id": "screenshot",
+      "label": "Screenshot"
+    },
+    {
+      "id": "stream",
+      "label": "Live stream"
+    },
+    {
+      "id": "hid",
+      "label": "HID (tap, swipe)"
+    },
+    {
+      "id": "text",
+      "label": "Text input"
+    },
+    {
+      "id": "app_launch",
+      "label": "App launch"
+    },
+    {
+      "id": "ax",
+      "label": "Accessibility tree"
+    },
+    {
+      "id": "ocr",
+      "label": "OCR"
+    }
+  ],
+  "cells": [
+    {
+      "host": "macos-15",
+      "ios": "16",
+      "capability": "discovery",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Lockdown pairing on iOS 16 is documented upstream, not tried here."
+    },
+    {
+      "host": "macos-15",
+      "ios": "16",
+      "capability": "pairing",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Lockdown pairing on iOS 16 is documented upstream, not tried here."
+    },
+    {
+      "host": "macos-15",
+      "ios": "16",
+      "capability": "screenshot",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "16",
+      "capability": "stream",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "16",
+      "capability": "hid",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "16",
+      "capability": "text",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "16",
+      "capability": "app_launch",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "16",
+      "capability": "ax",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "16",
+      "capability": "ocr",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "17.x",
+      "capability": "discovery",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "17.x",
+      "capability": "pairing",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "17.x",
+      "capability": "screenshot",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "17.x",
+      "capability": "stream",
+      "status": "unvalidated-hardware",
+      "evidence": [
+        "ci:native-macos"
+      ],
+      "note": "Swift helper is only type-checked in CI. No phone attached."
+    },
+    {
+      "host": "macos-15",
+      "ios": "17.x",
+      "capability": "hid",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "17.x",
+      "capability": "text",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Keyboard path needs video mode on a real phone."
+    },
+    {
+      "host": "macos-15",
+      "ios": "17.x",
+      "capability": "app_launch",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "17.x",
+      "capability": "ax",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "remoteAXService over the RSD tunnel. Never run against a phone."
+    },
+    {
+      "host": "macos-15",
+      "ios": "17.x",
+      "capability": "ocr",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_ocr_backends.py",
+        "ci:test"
+      ],
+      "note": "Vision is stubbed in tests."
+    },
+    {
+      "host": "macos-15",
+      "ios": "18.x",
+      "capability": "discovery",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "18.x",
+      "capability": "pairing",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "18.x",
+      "capability": "screenshot",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "18.x",
+      "capability": "stream",
+      "status": "unvalidated-hardware",
+      "evidence": [
+        "ci:native-macos"
+      ],
+      "note": "Swift helper is only type-checked in CI. No phone attached."
+    },
+    {
+      "host": "macos-15",
+      "ios": "18.x",
+      "capability": "hid",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "18.x",
+      "capability": "text",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Keyboard path needs video mode on a real phone."
+    },
+    {
+      "host": "macos-15",
+      "ios": "18.x",
+      "capability": "app_launch",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "18.x",
+      "capability": "ax",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "remoteAXService over the RSD tunnel. Never run against a phone."
+    },
+    {
+      "host": "macos-15",
+      "ios": "18.x",
+      "capability": "ocr",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_ocr_backends.py",
+        "ci:test"
+      ],
+      "note": "Vision is stubbed in tests."
+    },
+    {
+      "host": "macos-15",
+      "ios": "26",
+      "capability": "discovery",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "26",
+      "capability": "pairing",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "26",
+      "capability": "screenshot",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "26",
+      "capability": "stream",
+      "status": "unvalidated-hardware",
+      "evidence": [
+        "ci:native-macos"
+      ],
+      "note": "Swift helper is only type-checked in CI. No phone attached."
+    },
+    {
+      "host": "macos-15",
+      "ios": "26",
+      "capability": "hid",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "26",
+      "capability": "text",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Keyboard path needs video mode on a real phone."
+    },
+    {
+      "host": "macos-15",
+      "ios": "26",
+      "capability": "app_launch",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "macos-15",
+      "ios": "26",
+      "capability": "ax",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "remoteAXService over the RSD tunnel. Never run against a phone."
+    },
+    {
+      "host": "macos-15",
+      "ios": "26",
+      "capability": "ocr",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_ocr_backends.py",
+        "ci:test"
+      ],
+      "note": "Vision is stubbed in tests."
+    },
+    {
+      "host": "windows-11",
+      "ios": "16",
+      "capability": "discovery",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Lockdown pairing on iOS 16 is documented upstream, not tried here."
+    },
+    {
+      "host": "windows-11",
+      "ios": "16",
+      "capability": "pairing",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Lockdown pairing on iOS 16 is documented upstream, not tried here."
+    },
+    {
+      "host": "windows-11",
+      "ios": "16",
+      "capability": "screenshot",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "windows-11",
+      "ios": "16",
+      "capability": "stream",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "windows-11",
+      "ios": "16",
+      "capability": "hid",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "windows-11",
+      "ios": "16",
+      "capability": "text",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "windows-11",
+      "ios": "16",
+      "capability": "app_launch",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "windows-11",
+      "ios": "16",
+      "capability": "ax",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "windows-11",
+      "ios": "16",
+      "capability": "ocr",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "windows-11",
+      "ios": "17.x",
+      "capability": "discovery",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Needs Apple Mobile Device Support. Only the fake backend ran."
+    },
+    {
+      "host": "windows-11",
+      "ios": "17.x",
+      "capability": "pairing",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Needs Apple Mobile Device Support. Only the fake backend ran."
+    },
+    {
+      "host": "windows-11",
+      "ios": "17.x",
+      "capability": "screenshot",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "windows-11",
+      "ios": "17.x",
+      "capability": "stream",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "capture=video is coerced to still screenshots off macOS. The RSD mirror path is unverified."
+    },
+    {
+      "host": "windows-11",
+      "ios": "17.x",
+      "capability": "hid",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Tap only. Drag has no validated path off macOS."
+    },
+    {
+      "host": "windows-11",
+      "ios": "17.x",
+      "capability": "text",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Still mode has no validated keyboard path (requires_video_keyboard_or_drag)."
+    },
+    {
+      "host": "windows-11",
+      "ios": "17.x",
+      "capability": "app_launch",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "windows-11",
+      "ios": "17.x",
+      "capability": "ax",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "remoteAXService over the RSD tunnel. Never run against a phone."
+    },
+    {
+      "host": "windows-11",
+      "ios": "17.x",
+      "capability": "ocr",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_ocr_backends.py",
+        "ci:test"
+      ],
+      "note": "Tesseract or PaddleOCR calls are mocked. Accuracy unmeasured."
+    },
+    {
+      "host": "windows-11",
+      "ios": "18.x",
+      "capability": "discovery",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Needs Apple Mobile Device Support. Only the fake backend ran."
+    },
+    {
+      "host": "windows-11",
+      "ios": "18.x",
+      "capability": "pairing",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Needs Apple Mobile Device Support. Only the fake backend ran."
+    },
+    {
+      "host": "windows-11",
+      "ios": "18.x",
+      "capability": "screenshot",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "windows-11",
+      "ios": "18.x",
+      "capability": "stream",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "capture=video is coerced to still screenshots off macOS. The RSD mirror path is unverified."
+    },
+    {
+      "host": "windows-11",
+      "ios": "18.x",
+      "capability": "hid",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Tap only. Drag has no validated path off macOS."
+    },
+    {
+      "host": "windows-11",
+      "ios": "18.x",
+      "capability": "text",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Still mode has no validated keyboard path (requires_video_keyboard_or_drag)."
+    },
+    {
+      "host": "windows-11",
+      "ios": "18.x",
+      "capability": "app_launch",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "windows-11",
+      "ios": "18.x",
+      "capability": "ax",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "remoteAXService over the RSD tunnel. Never run against a phone."
+    },
+    {
+      "host": "windows-11",
+      "ios": "18.x",
+      "capability": "ocr",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_ocr_backends.py",
+        "ci:test"
+      ],
+      "note": "Tesseract or PaddleOCR calls are mocked. Accuracy unmeasured."
+    },
+    {
+      "host": "windows-11",
+      "ios": "26",
+      "capability": "discovery",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Needs Apple Mobile Device Support. Only the fake backend ran."
+    },
+    {
+      "host": "windows-11",
+      "ios": "26",
+      "capability": "pairing",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Needs Apple Mobile Device Support. Only the fake backend ran."
+    },
+    {
+      "host": "windows-11",
+      "ios": "26",
+      "capability": "screenshot",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "windows-11",
+      "ios": "26",
+      "capability": "stream",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "capture=video is coerced to still screenshots off macOS. The RSD mirror path is unverified."
+    },
+    {
+      "host": "windows-11",
+      "ios": "26",
+      "capability": "hid",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Tap only. Drag has no validated path off macOS."
+    },
+    {
+      "host": "windows-11",
+      "ios": "26",
+      "capability": "text",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Still mode has no validated keyboard path (requires_video_keyboard_or_drag)."
+    },
+    {
+      "host": "windows-11",
+      "ios": "26",
+      "capability": "app_launch",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "windows-11",
+      "ios": "26",
+      "capability": "ax",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "remoteAXService over the RSD tunnel. Never run against a phone."
+    },
+    {
+      "host": "windows-11",
+      "ios": "26",
+      "capability": "ocr",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_ocr_backends.py",
+        "ci:test"
+      ],
+      "note": "Tesseract or PaddleOCR calls are mocked. Accuracy unmeasured."
+    },
+    {
+      "host": "arch",
+      "ios": "16",
+      "capability": "discovery",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Lockdown pairing on iOS 16 is documented upstream, not tried here."
+    },
+    {
+      "host": "arch",
+      "ios": "16",
+      "capability": "pairing",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Lockdown pairing on iOS 16 is documented upstream, not tried here."
+    },
+    {
+      "host": "arch",
+      "ios": "16",
+      "capability": "screenshot",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "arch",
+      "ios": "16",
+      "capability": "stream",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "arch",
+      "ios": "16",
+      "capability": "hid",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "arch",
+      "ios": "16",
+      "capability": "text",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "arch",
+      "ios": "16",
+      "capability": "app_launch",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "arch",
+      "ios": "16",
+      "capability": "ax",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "arch",
+      "ios": "16",
+      "capability": "ocr",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "arch",
+      "ios": "17.x",
+      "capability": "discovery",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Needs usbmuxd. Only the fake backend ran."
+    },
+    {
+      "host": "arch",
+      "ios": "17.x",
+      "capability": "pairing",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Needs usbmuxd. Only the fake backend ran."
+    },
+    {
+      "host": "arch",
+      "ios": "17.x",
+      "capability": "screenshot",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "arch",
+      "ios": "17.x",
+      "capability": "stream",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "capture=video is coerced to still screenshots off macOS. The RSD mirror path is unverified."
+    },
+    {
+      "host": "arch",
+      "ios": "17.x",
+      "capability": "hid",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Tap only. Drag has no validated path off macOS."
+    },
+    {
+      "host": "arch",
+      "ios": "17.x",
+      "capability": "text",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Still mode has no validated keyboard path (requires_video_keyboard_or_drag)."
+    },
+    {
+      "host": "arch",
+      "ios": "17.x",
+      "capability": "app_launch",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "arch",
+      "ios": "17.x",
+      "capability": "ax",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "remoteAXService over the RSD tunnel. Never run against a phone."
+    },
+    {
+      "host": "arch",
+      "ios": "17.x",
+      "capability": "ocr",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_ocr_backends.py",
+        "ci:test"
+      ],
+      "note": "Tesseract or PaddleOCR calls are mocked. Accuracy unmeasured."
+    },
+    {
+      "host": "arch",
+      "ios": "18.x",
+      "capability": "discovery",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Needs usbmuxd. Only the fake backend ran."
+    },
+    {
+      "host": "arch",
+      "ios": "18.x",
+      "capability": "pairing",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Needs usbmuxd. Only the fake backend ran."
+    },
+    {
+      "host": "arch",
+      "ios": "18.x",
+      "capability": "screenshot",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "arch",
+      "ios": "18.x",
+      "capability": "stream",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "capture=video is coerced to still screenshots off macOS. The RSD mirror path is unverified."
+    },
+    {
+      "host": "arch",
+      "ios": "18.x",
+      "capability": "hid",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Tap only. Drag has no validated path off macOS."
+    },
+    {
+      "host": "arch",
+      "ios": "18.x",
+      "capability": "text",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Still mode has no validated keyboard path (requires_video_keyboard_or_drag)."
+    },
+    {
+      "host": "arch",
+      "ios": "18.x",
+      "capability": "app_launch",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "arch",
+      "ios": "18.x",
+      "capability": "ax",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "remoteAXService over the RSD tunnel. Never run against a phone."
+    },
+    {
+      "host": "arch",
+      "ios": "18.x",
+      "capability": "ocr",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_ocr_backends.py",
+        "ci:test"
+      ],
+      "note": "Tesseract or PaddleOCR calls are mocked. Accuracy unmeasured."
+    },
+    {
+      "host": "arch",
+      "ios": "26",
+      "capability": "discovery",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Needs usbmuxd. Only the fake backend ran."
+    },
+    {
+      "host": "arch",
+      "ios": "26",
+      "capability": "pairing",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Needs usbmuxd. Only the fake backend ran."
+    },
+    {
+      "host": "arch",
+      "ios": "26",
+      "capability": "screenshot",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "arch",
+      "ios": "26",
+      "capability": "stream",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "capture=video is coerced to still screenshots off macOS. The RSD mirror path is unverified."
+    },
+    {
+      "host": "arch",
+      "ios": "26",
+      "capability": "hid",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Tap only. Drag has no validated path off macOS."
+    },
+    {
+      "host": "arch",
+      "ios": "26",
+      "capability": "text",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Still mode has no validated keyboard path (requires_video_keyboard_or_drag)."
+    },
+    {
+      "host": "arch",
+      "ios": "26",
+      "capability": "app_launch",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_mvp_and_doctor.py",
+        "ci:integration"
+      ],
+      "note": "Fake in-memory device only."
+    },
+    {
+      "host": "arch",
+      "ios": "26",
+      "capability": "ax",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "remoteAXService over the RSD tunnel. Never run against a phone."
+    },
+    {
+      "host": "arch",
+      "ios": "26",
+      "capability": "ocr",
+      "status": "mocked-only",
+      "evidence": [
+        "test:tests/test_ocr_backends.py",
+        "ci:test"
+      ],
+      "note": "Tesseract or PaddleOCR calls are mocked. Accuracy unmeasured."
+    },
+    {
+      "host": "omarchy",
+      "ios": "16",
+      "capability": "discovery",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Lockdown pairing on iOS 16 is documented upstream, not tried here."
+    },
+    {
+      "host": "omarchy",
+      "ios": "16",
+      "capability": "pairing",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Lockdown pairing on iOS 16 is documented upstream, not tried here."
+    },
+    {
+      "host": "omarchy",
+      "ios": "16",
+      "capability": "screenshot",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "omarchy",
+      "ios": "16",
+      "capability": "stream",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "omarchy",
+      "ios": "16",
+      "capability": "hid",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "omarchy",
+      "ios": "16",
+      "capability": "text",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "omarchy",
+      "ios": "16",
+      "capability": "app_launch",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "omarchy",
+      "ios": "16",
+      "capability": "ax",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "omarchy",
+      "ios": "16",
+      "capability": "ocr",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Kestrel's capture, input and accessibility paths use CoreDevice/RSD services (iOS 17+). Not targeted on iOS 16. Documented-only."
+    },
+    {
+      "host": "omarchy",
+      "ios": "17.x",
+      "capability": "discovery",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "No CI job runs on Omarchy. Arch Linux results are not assumed to carry over."
+    },
+    {
+      "host": "omarchy",
+      "ios": "17.x",
+      "capability": "pairing",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "No CI job runs on Omarchy. Arch Linux results are not assumed to carry over."
+    },
+    {
+      "host": "omarchy",
+      "ios": "17.x",
+      "capability": "screenshot",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "No CI job runs on Omarchy. Arch Linux results are not assumed to carry over."
+    },
+    {
+      "host": "omarchy",
+      "ios": "17.x",
+      "capability": "stream",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "capture=video is coerced to still screenshots off macOS. The RSD mirror path is unverified."
+    },
+    {
+      "host": "omarchy",
+      "ios": "17.x",
+      "capability": "hid",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Tap only. Drag has no validated path off macOS."
+    },
+    {
+      "host": "omarchy",
+      "ios": "17.x",
+      "capability": "text",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Still mode has no validated keyboard path (requires_video_keyboard_or_drag)."
+    },
+    {
+      "host": "omarchy",
+      "ios": "17.x",
+      "capability": "app_launch",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "No CI job runs on Omarchy. Arch Linux results are not assumed to carry over."
+    },
+    {
+      "host": "omarchy",
+      "ios": "17.x",
+      "capability": "ax",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "remoteAXService over the RSD tunnel. Never run against a phone."
+    },
+    {
+      "host": "omarchy",
+      "ios": "17.x",
+      "capability": "ocr",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "No CI job runs on Omarchy. Arch Linux results are not assumed to carry over."
+    },
+    {
+      "host": "omarchy",
+      "ios": "18.x",
+      "capability": "discovery",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "No CI job runs on Omarchy. Arch Linux results are not assumed to carry over."
+    },
+    {
+      "host": "omarchy",
+      "ios": "18.x",
+      "capability": "pairing",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "No CI job runs on Omarchy. Arch Linux results are not assumed to carry over."
+    },
+    {
+      "host": "omarchy",
+      "ios": "18.x",
+      "capability": "screenshot",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "No CI job runs on Omarchy. Arch Linux results are not assumed to carry over."
+    },
+    {
+      "host": "omarchy",
+      "ios": "18.x",
+      "capability": "stream",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "capture=video is coerced to still screenshots off macOS. The RSD mirror path is unverified."
+    },
+    {
+      "host": "omarchy",
+      "ios": "18.x",
+      "capability": "hid",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Tap only. Drag has no validated path off macOS."
+    },
+    {
+      "host": "omarchy",
+      "ios": "18.x",
+      "capability": "text",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Still mode has no validated keyboard path (requires_video_keyboard_or_drag)."
+    },
+    {
+      "host": "omarchy",
+      "ios": "18.x",
+      "capability": "app_launch",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "No CI job runs on Omarchy. Arch Linux results are not assumed to carry over."
+    },
+    {
+      "host": "omarchy",
+      "ios": "18.x",
+      "capability": "ax",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "remoteAXService over the RSD tunnel. Never run against a phone."
+    },
+    {
+      "host": "omarchy",
+      "ios": "18.x",
+      "capability": "ocr",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "No CI job runs on Omarchy. Arch Linux results are not assumed to carry over."
+    },
+    {
+      "host": "omarchy",
+      "ios": "26",
+      "capability": "discovery",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "No CI job runs on Omarchy. Arch Linux results are not assumed to carry over."
+    },
+    {
+      "host": "omarchy",
+      "ios": "26",
+      "capability": "pairing",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "No CI job runs on Omarchy. Arch Linux results are not assumed to carry over."
+    },
+    {
+      "host": "omarchy",
+      "ios": "26",
+      "capability": "screenshot",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "No CI job runs on Omarchy. Arch Linux results are not assumed to carry over."
+    },
+    {
+      "host": "omarchy",
+      "ios": "26",
+      "capability": "stream",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "capture=video is coerced to still screenshots off macOS. The RSD mirror path is unverified."
+    },
+    {
+      "host": "omarchy",
+      "ios": "26",
+      "capability": "hid",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "Tap only. Drag has no validated path off macOS."
+    },
+    {
+      "host": "omarchy",
+      "ios": "26",
+      "capability": "text",
+      "status": "unsupported",
+      "evidence": [],
+      "note": "Still mode has no validated keyboard path (requires_video_keyboard_or_drag)."
+    },
+    {
+      "host": "omarchy",
+      "ios": "26",
+      "capability": "app_launch",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "No CI job runs on Omarchy. Arch Linux results are not assumed to carry over."
+    },
+    {
+      "host": "omarchy",
+      "ios": "26",
+      "capability": "ax",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "remoteAXService over the RSD tunnel. Never run against a phone."
+    },
+    {
+      "host": "omarchy",
+      "ios": "26",
+      "capability": "ocr",
+      "status": "unvalidated-hardware",
+      "evidence": [],
+      "note": "No CI job runs on Omarchy. Arch Linux results are not assumed to carry over."
+    }
+  ]
+}

@@ -2,49 +2,180 @@ name: CI
 
 on:
   push:
-    branches: [main, "kestrel/**"]
+    branches: [main, "kestrel/**", cross-platform]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      hardware:
+        description: "Run the hardware job on a self-hosted runner with an iPhone"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
-  verify-macos:
-    runs-on: macos-15
+  lint:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Byte-compile sources
+        run: python -m compileall -q src scripts tests
+      - name: Shell scripts
+        run: |
+          sh -n install.sh
+          sh -n install-linux.sh
+          shellcheck install-linux.sh
+      - name: Compatibility matrix is rendered
+        run: python scripts/render_compatibility.py --check
 
-      - name: Install pinned dependencies
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-15]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Install pinned dependencies (macOS)
+        if: runner.os == 'macOS'
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.lock
           python -m pip install --no-deps -e .
 
+      - name: Install dependencies (Windows and Linux, no pyobjc)
+        if: runner.os != 'macOS'
+        run: uv pip install --system -e .
+
       - name: Run unit tests under empty HOME
         run: |
           TMPHOME=$(mktemp -d)
-          HOME="$TMPHOME" KESTREL_STATE_DIR="$TMPHOME/state" KESTREL_DATA_DIR="$TMPHOME/data" \
+          HOME="$TMPHOME" USERPROFILE="$TMPHOME" LOCALAPPDATA="$TMPHOME/local" \
+            KESTREL_STATE_DIR="$TMPHOME/state" KESTREL_DATA_DIR="$TMPHOME/data" \
             python -B -m unittest discover -s tests
           rm -rf "$TMPHOME"
 
       - name: Verify offline CLI diagnostics
         run: |
           TMPHOME=$(mktemp -d)
-          HOME="$TMPHOME" KESTREL_STATE_DIR="$TMPHOME/state" kestrel version --json
-          HOME="$TMPHOME" KESTREL_STATE_DIR="$TMPHOME/state" kestrel doctor --offline --json
+          export HOME="$TMPHOME" USERPROFILE="$TMPHOME" LOCALAPPDATA="$TMPHOME/local" KESTREL_STATE_DIR="$TMPHOME/state" KESTREL_DATA_DIR="$TMPHOME/data"
+          kestrel version
+          kestrel doctor --offline --json
           rm -rf "$TMPHOME"
 
       - name: Check setup and MCP form denial without a device
         run: |
-          kestrel setup --dry-run --client manual --approvals mac
+          TMPHOME=$(mktemp -d)
+          export HOME="$TMPHOME" USERPROFILE="$TMPHOME" LOCALAPPDATA="$TMPHOME/local" KESTREL_STATE_DIR="$TMPHOME/state" KESTREL_DATA_DIR="$TMPHOME/data"
+          kestrel setup --dry-run --client manual --approvals client
           kestrel setup --agent --dry-run --client codex </dev/null | python -m json.tool
           python scripts/check_client_approval.py
+          rm -rf "$TMPHOME"
 
+      - name: Run privacy and repository hygiene audit
+        run: python scripts/privacy_audit.py
+
+  native-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.lock
+          python -m pip install --no-deps -e .
       - name: Build native capture helper
         run: |
           swiftc -typecheck src/kestrel/native/PhoneStream.swift
           python packaging/build_runtime.py --native-only --output dist/ci-runtime
 
-      - name: Run privacy and repository hygiene audit
-        run: python scripts/privacy_audit.py
+  integration:
+    name: integration (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-15]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - name: Install (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          python -m pip install -r requirements.lock
+          python -m pip install --no-deps -e .
+      - name: Install (Windows and Linux)
+        if: runner.os != 'macOS'
+        run: uv pip install --system -e .
+      - name: MCP end to end against the fake device
+        run: |
+          TMPHOME=$(mktemp -d)
+          export HOME="$TMPHOME" USERPROFILE="$TMPHOME" LOCALAPPDATA="$TMPHOME/local" KESTREL_STATE_DIR="$TMPHOME/state" KESTREL_DATA_DIR="$TMPHOME/data"
+          kestrel mvp-check --fake --json
+          rm -rf "$TMPHOME"
+
+  installer-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: install.ps1 dry run and uninstall dry run
+        shell: pwsh
+        run: |
+          ./install.ps1 -DryRun -Client manual -Approvals client
+          ./install.ps1 -Uninstall -DryRun
+
+  installer-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: install-linux.sh dry run and uninstall dry run
+        run: |
+          ./install-linux.sh --dry-run --client manual --approvals client
+          ./install-linux.sh --uninstall --dry-run
+
+  installer-arch:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install git
+        run: pacman -Sy --noconfirm git
+      - uses: actions/checkout@v4
+      - name: install-linux.sh dry run on Arch
+        run: |
+          ./install-linux.sh --dry-run --client manual --approvals client
+          ./install-linux.sh --uninstall --dry-run
+
+  # Placeholder. Needs a self-hosted runner labelled "iphone" with a paired, unlocked phone
+  # and Developer Mode on. Not run by default. Start it from the Actions tab (workflow_dispatch).
+  hardware:
+    if: github.event_name == 'workflow_dispatch' && inputs.hardware
+    runs-on: [self-hosted, iphone]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Real device MVP check (unvalidated)
+        run: |
+          python -m pip install -e .
+          kestrel doctor --json
+          kestrel mvp-check --json

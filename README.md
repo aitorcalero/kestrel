@@ -2,7 +2,7 @@
 
 # Kestrel
 
-Control a real iPhone from your MCP client. Kestrel runs on an Apple Silicon Mac and connects to one paired iPhone over USB or Wi-Fi. Your agent can read the screen, open apps, type and check what happened after each action.
+Control a real iPhone from your MCP client. Kestrel runs on an Apple Silicon Mac and connects to one paired iPhone over USB or Wi-Fi. Windows 11 and Linux (Arch, Omarchy) support is experimental and unvalidated on real hardware (see [platforms](#platforms)). Your agent can read the screen, open apps, type and check what happened after each action.
 
 **Early developer alpha.** Expect rough edges, breaking changes and limited device coverage. · [Roadmap](#where-kestrel-is-going) · [Manual install](#install) · [Connect your client](#connect-your-client) · [Privacy](PRIVACY.md) · [Contributing](CONTRIBUTING.md)
 
@@ -116,6 +116,16 @@ Use a reference from the current observation. For example, if the Stopwatch tab 
 ```
 
 For a button that should disappear, use `{"op":"tap","label":"Dismiss","absent":"Dismiss"}`. The nested form `"expect":{"absent":"Dismiss"}` also works. If an action ran but verification failed, read the screen before deciding what to do next. Never repeat an uncertain input automatically.
+
+## Platforms
+
+| OS | Status | Guide |
+| --- | --- | --- |
+| macOS 15, Apple Silicon | Primary | [INSTALL.md](INSTALL.md) |
+| Windows 11 | Experimental, mocks and CI only | [INSTALL-WINDOWS.md](INSTALL-WINDOWS.md) |
+| Linux (Arch, Omarchy) | Experimental, mocks and CI only | [INSTALL-LINUX.md](INSTALL-LINUX.md) |
+
+On Windows and Linux capture is still screenshots only, typing and drag are not validated, OCR uses Tesseract or PaddleOCR, and `client` approvals are recommended. No iPhone has been tested on those systems. See the [compatibility matrix](docs/COMPATIBILITY.md) and [MCP differences](docs/MCP-COMPAT.md).
 
 ## Where Kestrel is going
 
