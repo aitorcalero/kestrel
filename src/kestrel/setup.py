@@ -12,7 +12,7 @@ import tempfile
 import tomllib
 
 from .consent import APPROVAL_MODES
-from .doctor import FINDER_WIFI, run_doctor
+from .doctor import WIFI_HINT, host_noun, run_doctor
 from .pairing import pair_device
 from .state import read_device_record
 
@@ -114,7 +114,7 @@ def register_agent(args):
     failed = [c["name"] for c in report["checks"] if c["status"] == "fail"]
     if failed:
         return dict(result, status="host_check_failed", checks=failed,
-                    next="Resolve the failed Mac checks with kestrel doctor --offline before registering.")
+                    next="Resolve the failed host checks with kestrel doctor --offline before registering.")
     if args.client == "manual":
         return dict(result, status="registration_required",
                     next="Add server as kestrel using your client's local stdio configuration. Preserve existing servers.")
@@ -167,12 +167,12 @@ def observe_once(transport="usb"):
 
 def setup_wifi():
     print("4. Wi-Fi is optional. USB always takes priority.")
-    print(FINDER_WIFI)
+    print(WIFI_HINT)
     if not yes("Test Wi-Fi with one local screen image?"):
         print("Wi-Fi skipped. USB is ready.")
         return
     while True:
-        input("Unplug the cable. When the phone stays visible in Finder, press Return to check Wi-Fi. ")
+        input(f"Unplug the cable. When the phone stays visible in {'Finder' if host_noun() == 'Mac' else 'your pairing tool'}, press Return to check Wi-Fi. ")
         report = asyncio.run(run_doctor(transport="wifi"))
         tunnel = next(c for c in report["checks"] if c["name"] == "wifi_tunnel")
         if tunnel["status"] == "pass":
@@ -185,7 +185,7 @@ def setup_wifi():
                 return
         else:
             print(tunnel["summary"])
-        print(FINDER_WIFI)
+        print(WIFI_HINT)
         if not yes("Retry Wi-Fi?"):
             print("Wi-Fi unverified. Reconnect USB to use Kestrel.")
             return
@@ -197,14 +197,14 @@ def setup(args):
     print("Kestrel  /  iPhone setup")
     try:
         if not args.dry_run:
-            print("1. Checking this Mac, capture tools and Apple Vision…")
+            print("1. Checking this Mac, capture tools and Apple Vision…" if host_noun() == "Mac" else "1. Checking this computer, capture tools and OCR…")
             if not check_host(True):
                 return 1
             print("2. Connect one unlocked iPhone by USB. Enable Developer Mode under Settings > Privacy & Security.")
             print("Accept Trust on both devices. Keep the phone upright and open Clock.")
             saved = read_device_record()
             if not saved:
-                if not yes("Pair the connected phone with this Mac?"):
+                if not yes(f"Pair the connected phone with this {host_noun()}?"):
                     return 1
                 result = asyncio.run(pair_device())
                 if not result.ok:
@@ -225,10 +225,11 @@ def setup(args):
         client = args.client or input("Client (codex / claude / cursor / manual) [manual] ").strip().lower() or "manual"
         if client not in CLIENTS:
             raise ValueError("Unknown client. Choose codex, claude, cursor or manual.")
-        print("Mac dialogs are the default. Client forms can be answered by hooks or automation.")
-        mode = args.approvals or input("Kestrel prompts (none / mac / client) [none] ").strip().lower() or "none"
+        print("Mac dialogs are the default. Client forms can be answered by hooks or automation." if host_noun() == "Mac"
+              else "On this system client forms (MCP elicitation) are the recommended approval mode. Native dialogs need zenity, kdialog or PowerShell.")
+        mode = args.approvals or input("Kestrel prompts (none / mac / native / client) [none] ").strip().lower() or "none"
         if mode not in APPROVAL_MODES:
-            raise ValueError("Choose mac, client or none.")
+            raise ValueError("Choose mac, native, client or none.")
         if mode == "none":
             print("No Kestrel prompts. This client can use your clipboard, send messages, buy or delete "
                   "without a Kestrel confirmation. The client may still ask.")

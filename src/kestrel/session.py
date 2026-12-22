@@ -83,7 +83,7 @@ from .recovery import RecoveryEngine
 from .route_memory import RouteMemory, compute_screen_key
 from .verifier import TypedCondition, VerificationResult, VerifyRouter, parse_checked_state
 from .world_model import WorldModel
-from .video import Frame, Video
+from .video import Frame, Video, live_capture_supported
 from .wireless import (
     WirelessUnavailable,
     paired_wifi,
@@ -303,6 +303,7 @@ async def wired_tunnel(serial):
 
 @asynccontextmanager
 async def open_phone(serial, still, *, on_frame=None):
+    still = still or not live_capture_supported()
     t0 = time.monotonic()
     route = await select_transport(serial)
     STARTUP["route_ms"] = _since(t0)
@@ -770,6 +771,8 @@ class Session:
         """Switch between Mirror video and still capture inside a live session without tearing down the tunnel."""
         if target_mode not in ("video", "still"):
             raise Refused(f"Unsupported capture mode: {target_mode}")
+        if target_mode == "video" and not live_capture_supported():
+            raise Refused("Continuous video is unavailable on this system. Use still capture.")
         if target_mode == self.capture_manager.current_mode:
             return {"switched": False, "mode": target_mode}
         release = getattr(self.device, "_release_capture", None)

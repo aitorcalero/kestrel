@@ -5,24 +5,32 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "kestrel"
 version = "0.1.0a1"
-description = "Standalone macOS engine for controlling a paired iPhone over USB and Wi-Fi."
+description = "Standalone engine (macOS, Windows 11 and Linux) for controlling a paired iPhone over USB and Wi-Fi."
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "GPL-3.0-or-later" }
-keywords = ["ios", "iphone", "macos", "automation", "coredevice", "vision-ocr"]
+keywords = ["ios", "iphone", "macos", "windows", "linux", "automation", "coredevice", "ocr"]
 classifiers = [
     "Development Status :: 3 - Alpha",
-    "Environment :: MacOS X",
+    "Environment :: Console",
     "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
     "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows :: Windows 11",
+    "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3.12",
 ]
 dependencies = [
     "pymobiledevice3==11.77.5",
     "pillow==13.0.0",
     "numpy==2.5.5",
-    "pyobjc-framework-Vision==13.1",
+    "pyobjc-framework-Vision==13.1; sys_platform == 'darwin'",
 ]
+
+[project.optional-dependencies]
+# Tesseract uses the `tesseract` CLI from the system (no Python package needed).
+ocr-tesseract = []
+# Versions are deliberately unpinned: no PaddleOCR release was verified for Kestrel. Unvalidated.
+ocr-paddle = ["paddleocr", "paddlepaddle"]
 
 [project.scripts]
 kestrel = "kestrel.cli:main"

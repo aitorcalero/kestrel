@@ -3,11 +3,11 @@
 import asyncio
 
 from .approval import ApprovalRequirement
-from .doctor import FINDER_WIFI, run_doctor
+from .doctor import WIFI_HINT, host_noun, run_doctor
 from .pairing import list_usb_devices, pair_device
 from .state import DEVICE_FILE, device_lock, read_device_record, state_root
 
-CONNECT = "Connect one unlocked iPhone to this Mac by USB. Accept Trust on both devices."
+CONNECT = f"Connect one unlocked iPhone to this {host_noun()} by USB. Accept Trust on both devices."
 DEVELOPER = "Enable Developer Mode in Settings > Privacy & Security on the iPhone. Restart and unlock it."
 VERIFY = "Open Clock or another screen you are comfortable sharing. The client may forward screenshots and text to its provider."
 
@@ -38,11 +38,11 @@ async def enable_wireless(serial, confirm, cancelled):
                     attempted = True
                     await device.set_enable_wifi_connections(True)
                     if not await device.get_enable_wifi_connections():
-                        return handoff("finder_required", FINDER_WIFI + " Unplug USB before checking Wi-Fi.")
+                        return handoff("finder_required", WIFI_HINT + " Unplug USB before checking Wi-Fi.")
     except BlockingIOError:
         return handoff("device_busy", "Close the other phone session before continuing.")
     except Exception:
-        return dict(handoff("finder_required", FINDER_WIFI + " Unplug USB before checking Wi-Fi."), uncertain=attempted)
+        return dict(handoff("finder_required", WIFI_HINT + " Unplug USB before checking Wi-Fi."), uncertain=attempted)
     return handoff("unplug_usb", "Wireless connections are enabled. Keep both devices on the same Wi-Fi and unplug USB.")
 
 
@@ -67,7 +67,7 @@ async def onboard(confirm, cancelled, enable_wifi=False):
     if not saved:
         request = ApprovalRequirement(
             required=True, reason="pair_device",
-            summary="Pair the connected iPhone with this Mac and remember it for future Kestrel sessions.",
+            summary=f"Pair the connected iPhone with this {host_noun()} and remember it for future Kestrel sessions.",
         )
         if cancelled():
             return {"error": "interrupted", "executed": False}
@@ -101,14 +101,14 @@ async def onboard(confirm, cancelled, enable_wifi=False):
         if tunnel["status"] != "pass":
             return handoff("display_unavailable", "Keep the phone awake and upright. Check Developer Mode and unlock it.")
     elif checks["wifi_tunnel"]["status"] != "pass":
-        return handoff("wifi_unavailable", FINDER_WIFI + " Then unplug USB, or leave it attached to use USB.")
+        return handoff("wifi_unavailable", WIFI_HINT + " Then unplug USB, or leave it attached to use USB.")
     if not report["ok"]:
         return handoff("host_check_failed", "Check kestrel doctor --offline on this Mac.")
     response = {"status": "ready_to_verify", "transport": route, "verified": False,
                 "next": VERIFY, "next_call": {"op": "observe", "close": True}}
     if route == "usb":
         response["optional_wifi"] = {"if_requested": {"op": "setup", "enable_wifi": True},
-                                     "fallback": FINDER_WIFI}
+                                     "fallback": WIFI_HINT}
     return response
 
 

@@ -1,0 +1,27 @@
+# Optional. Unvalidated on real hardware.
+# iOS 17+ tunnels created by upstream pymobiledevice3 tunneld normally need root.
+# Kestrel itself uses a userspace tunnel, which may not need root. Only install this unit
+# if `kestrel doctor` reports a tunnel permission problem.
+#
+# Install:
+#   sudo cp packaging/systemd/kestrel-tunneld.service /etc/systemd/system/
+#   sudo $EDITOR /etc/systemd/system/kestrel-tunneld.service   # set the venv path
+#   sudo systemctl daemon-reload && sudo systemctl enable --now kestrel-tunneld.service
+# Remove:
+#   sudo systemctl disable --now kestrel-tunneld.service && sudo rm /etc/systemd/system/kestrel-tunneld.service
+[Unit]
+Description=pymobiledevice3 tunneld for Kestrel (optional)
+After=usbmuxd.service
+Wants=usbmuxd.service
+
+[Service]
+Type=simple
+# Replace /opt/kestrel with the absolute path of your Kestrel checkout.
+ExecStart=/opt/kestrel/.venv/bin/pymobiledevice3 remote tunneld
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target

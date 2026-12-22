@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import socket
 import struct
+import tempfile
 import threading
 import time
 from typing import Callable, Literal
@@ -129,11 +130,13 @@ class PreviewStream:
     def _start_socket_server(self) -> None:
         if self._server_sock is not None:
             return
+        if not hasattr(socket, "AF_UNIX"):
+            raise ValueError("socket transport needs UNIX sockets, which this platform lacks; use the ndjson transport")
         path = self.config.socket_path
         if path is None:
             candidate = ensure_state_root() / f"preview-{self.session_id}.sock"
             if len(str(candidate).encode("utf-8")) > 96:
-                short_dir = Path("/tmp") / f"kestrel-{os.getuid()}"
+                short_dir = Path(tempfile.gettempdir()) / f"kestrel-{os.getuid() if hasattr(os, 'getuid') else os.getpid()}"
                 short_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
                 os.chmod(short_dir, 0o700)
                 candidate = short_dir / f"p-{self.session_id}.sock"

@@ -4,12 +4,15 @@ import io
 import json
 import os
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
 from kestrel import onboarding, pairing
 from kestrel.mcp_server import MCPServer
+
+WIFI_TERM = "Finder" if sys.platform == "darwin" else "Wi-Fi sync"
 from kestrel.setup import setup
 from kestrel.validator import validate
 
@@ -84,7 +87,7 @@ class PhoneSetup(unittest.TestCase):
         data = self.call()
         self.assertEqual(data["status"], "ready_to_verify")
         self.assertFalse(data["verified"])
-        self.assertIn("Finder", data["optional_wifi"]["fallback"])
+        self.assertIn(WIFI_TERM, data["optional_wifi"]["fallback"])
         self.assertEqual(data["next_call"], {"op": "observe", "close": True})
         self.saved.return_value = self.usb.return_value[0]
         self.usb.return_value = []
@@ -114,7 +117,7 @@ class PhoneSetup(unittest.TestCase):
         self.assertEqual(self.call()["status"], "developer_mode")
         self.saved.return_value = self.usb.return_value.pop()
         self.doctor.return_value = {"ok": False, "checks": [{"name": "wifi_tunnel", "status": "fail"}]}
-        self.assertIn("Finder", self.call()["next"])
+        self.assertIn(WIFI_TERM, self.call()["next"])
 
     def test_setup_cannot_be_batched_or_set_policy(self):
         for args in ({"op": "setup", "approvals": "none"}, {"op": "batch", "steps": [{"op": "setup"}]}):

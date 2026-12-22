@@ -1,13 +1,13 @@
 """Standalone Kestrel state directory, exclusive device lock, and paired device storage."""
 
 from contextlib import contextmanager
-import fcntl
 import json
 import os
 from pathlib import Path
 import time
 
 from .geometry import ScreenGeometry
+from .platform import locking, paths
 
 APPS_CACHE = "apps-cache.json"
 APPS_CACHE_S = 7 * 86400
@@ -16,13 +16,11 @@ LOCK_FILE = "operation.lock"
 
 
 def state_root() -> Path:
-    root = os.getenv("KESTREL_STATE_DIR") or "~/.local/share/kestrel"
-    return Path(root).expanduser()
+    return paths.state_root()
 
 
 def data_root() -> Path:
-    root = os.getenv("KESTREL_DATA_DIR") or "~/Library/Application Support/Kestrel"
-    return Path(root).expanduser()
+    return paths.data_root()
 
 
 def ensure_state_root() -> Path:
@@ -53,11 +51,11 @@ def device_lock():
     lock_path = root / LOCK_FILE
     fd = os.open(lock_path, os.O_RDWR | os.O_CREAT, 0o600)
     with os.fdopen(fd, "r+") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        locking.lock_exclusive(lock)
         try:
             yield
         finally:
-            fcntl.flock(lock, fcntl.LOCK_UN)
+            locking.unlock(lock)
 
 
 def read_device_record() -> dict | None:

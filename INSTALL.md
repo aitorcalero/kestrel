@@ -1,6 +1,6 @@
 # Set up Kestrel for the user
 
-Use this guide when the user asks to install Kestrel or connect their iPhone. Work on the Apple Silicon Mac that will control the phone. You need local shell access and a client that can run a local stdio MCP server. Never ask the user for a passcode, pairing record or account credentials.
+Use this guide when the user asks to install Kestrel or connect their iPhone. Work on the computer that will control the phone. macOS on Apple Silicon is the primary target. For Windows 11 see [INSTALL-WINDOWS.md](INSTALL-WINDOWS.md) and for Linux (Arch and Omarchy) see [INSTALL-LINUX.md](INSTALL-LINUX.md). Both are unvalidated on real hardware. The rest of this guide describes macOS. You need local shell access and a client that can run a local stdio MCP server. Never ask the user for a passcode, pairing record or account credentials.
 
 ## 1. Connect the agent
 
@@ -34,3 +34,17 @@ If the user wants wireless control, first confirm USB pairing. While USB is atta
 ## 3. Verify access
 
 At `ready_to_verify`, ask the user to show Clock or another nonprivate screen and confirm they are ready to share it. Screenshots and text can reach the client's model provider. Call `{"op":"observe","close":true}` once when authorized. Verify a real image, the expected `transport` and a closed session. Report what you saw and whether USB or Wi-Fi worked. A successful install or wireless setting alone cannot establish phone access.
+
+## Other platforms
+
+| OS | Installer | Guide | Status |
+| --- | --- | --- | --- |
+| macOS (Apple Silicon) | `./install.sh` | this file | primary |
+| Windows 11 | `./install.ps1` | [INSTALL-WINDOWS.md](INSTALL-WINDOWS.md) | unvalidated |
+| Linux (Arch, Omarchy) | `./install-linux.sh` | [INSTALL-LINUX.md](INSTALL-LINUX.md) | unvalidated |
+
+See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) for the host and iOS version matrix. The installers never pair a phone.
+
+## Uninstall (macOS)
+
+Delete the checkout's `.venv`, remove the client entry (see [docs/CLIENTS.md](docs/CLIENTS.md)) and optionally clear data as described in [PRIVACY.md](PRIVACY.md).
