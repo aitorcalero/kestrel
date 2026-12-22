@@ -159,8 +159,15 @@ class MCPServer:
 
     def approval_route(self):
         if self.client_approval:
-            return "client" if self.client_approval.form else "mac"
-        return self.policy
+            return "client" if self.client_approval.form else self._local_route("mac")
+        return self._local_route(self.policy)
+
+    @staticmethod
+    def _local_route(route):
+        # Off macOS the "mac" route is a native desktop dialog, so say so to the model.
+        if route == "mac" and sys.platform != "darwin":
+            return "native"
+        return route
 
     def instructions(self):
         return START + " " + POLICIES[self.approval_route()]

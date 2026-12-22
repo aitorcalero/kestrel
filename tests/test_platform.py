@@ -114,10 +114,10 @@ class ApprovalsFailClosed(unittest.TestCase):
             self.assertFalse(approvals.confirm_windows("m"))
 
     def test_windows_approves_only_on_exact_answer(self):
-        ok = Mock(returncode=0, stdout="Approve once\n")
-        for result, expected in ((ok, True), (Mock(returncode=0, stdout="Deny\n"), False),
-                                 (Mock(returncode=1, stdout="Approve once\n"), False),
-                                 (Mock(returncode=0, stdout="yes"), False)):
+        ok = Mock(returncode=0, stdout=b"Approve once\n")
+        for result, expected in ((ok, True), (Mock(returncode=0, stdout=b"Deny\n"), False),
+                                 (Mock(returncode=1, stdout=b"Approve once\n"), False),
+                                 (Mock(returncode=0, stdout=b"yes"), False)):
             with patch("kestrel.platform.approvals.shutil.which", return_value="powershell"), \
                  patch("kestrel.platform.approvals.subprocess.run", return_value=result):
                 self.assertIs(approvals.confirm_windows("m"), expected)

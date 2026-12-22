@@ -106,7 +106,7 @@ jobs:
           python packaging/build_runtime.py --native-only --output dist/ci-runtime
 
   integration:
-    name: integration (${{ matrix.os }})
+    name: integration, fake backend only (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false

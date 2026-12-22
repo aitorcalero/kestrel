@@ -17,7 +17,11 @@ try:
     from pymobiledevice3.remote.core_device import vt_jpeg
     from pymobiledevice3.remote.core_device.vnc_server import VncStreamServer, content_size
 except (ImportError, OSError, AttributeError):
-    vt_jpeg = VncStreamServer = content_size = None
+    vt_jpeg = content_size = None
+
+    class VncStreamServer:  # stub so this module imports; video mode is gated off without VideoToolbox
+        def __init__(self, *args, **kwargs):
+            raise RuntimeError("pymobiledevice3 VideoToolbox bindings are unavailable on this system")
 from pymobiledevice3.remote.native_tunnel import NativeRemotedTunnel
 from pymobiledevice3.usbmux import list_devices
 

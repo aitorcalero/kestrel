@@ -39,9 +39,9 @@ def confirm_windows(message: str) -> bool:
     try:
         result = subprocess.run(
             [exe, "-NoProfile", "-NonInteractive", "-Command", _POWERSHELL],
-            input=message, capture_output=True, text=True, timeout=TIMEOUT + 5,
+            input=message.encode("utf-8"), capture_output=True, timeout=TIMEOUT + 5,
         )
-        return result.returncode == 0 and result.stdout.strip() == APPROVE
+        return result.returncode == 0 and result.stdout.decode("utf-8", "replace").strip() == APPROVE
     except (OSError, subprocess.SubprocessError, ValueError):
         return False
 
@@ -71,6 +71,11 @@ def _terminal(message: str) -> bool:
     except OSError:
         return False
     try:
+        try:
+            import termios
+            termios.tcflush(tty_in, termios.TCIFLUSH)  # drop typed-ahead input
+        except (ImportError, OSError):
+            pass
         with open("/dev/tty", "w", encoding="utf-8") as out:
             out.write(f"\n{TITLE}\n\n{message}\n\nType '{TERMINAL_WORD}' within {TIMEOUT}s to approve once. Anything else denies: ")
             out.flush()

@@ -163,7 +163,11 @@ def _cmd_stream(args: argparse.Namespace) -> int:
             config=cfg,
             on_event=(lambda ev: print(json.dumps(ev, separators=(",", ":")), flush=True)) if not args.socket else None,
         )
-        stream.start()
+        try:
+            stream.start()
+        except ValueError as exc:
+            print(json.dumps({"error": str(exc)}), file=sys.stderr)
+            return 1
         try:
             async with open_phone(serial, still=False, on_frame=stream.offer) as (route, b):
                 if args.socket:
@@ -226,7 +230,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_doc.add_argument("--json", action="store_true", help="Output JSON.")
     p_doc.set_defaults(func=_cmd_doctor)
 
-    p_mvp = sub.add_parser("mvp-check", help="Run the nine MVP steps on a real iPhone, or with --fake on an in-memory device.")
+    p_mvp = sub.add_parser("mvp-check", help="Run the nine MVP steps on a real iPhone, or with --fake on an in-memory device. After the pairing prompt, the real-device run launches apps, taps and types without further approval prompts.")
     p_mvp.add_argument("--fake", action="store_true", help="Use the in-memory fake device (no hardware).")
     p_mvp.add_argument("--json", action="store_true", help="Output JSON.")
     p_mvp.set_defaults(func=_cmd_mvp_check)

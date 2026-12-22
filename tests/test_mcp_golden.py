@@ -5,7 +5,9 @@ _stubs.install()
 import json
 import re
 from pathlib import Path
+import sys
 import unittest
+from unittest import mock
 
 from golden_snapshot import build
 
@@ -24,7 +26,8 @@ class McpSchemaUnchanged(unittest.TestCase):
 
     def test_matches_golden_snapshot(self):
         golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
-        current = normalized(build())
+        with mock.patch.object(sys, "platform", "darwin"):  # golden was captured on macOS
+            current = normalized(build())
         golden = normalized(golden)
         self.assertEqual(sorted(current), sorted(golden))
         for key in golden:

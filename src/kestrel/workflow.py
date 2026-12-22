@@ -232,7 +232,11 @@ def inspect_frame(s, a, previous, original=None):
     if a.get("codes"):
         from . import ocr
 
-        result["codes"] = ocr.detect_codes(original or s.frame.jpeg)[:12]
+        try:
+            result["codes"] = ocr.detect_codes(original or s.frame.jpeg)[:12]
+        except ocr.OCRUnavailable as exc:
+            result["codes"] = []
+            result["codes_error"] = f"Code detection is unavailable with the current OCR backend: {exc}"
     return result
 
 
